@@ -1,4 +1,8 @@
-# MedVision AI development setup
+# MedVision AI
+
+MedVision AI is an AI-powered radiology intelligence platform designed to assist radiologists and healthcare professionals in analyzing chest X-ray images, generating structured clinical reports, and monitoring disease progression.
+
+## Development setup
 
 This repository is the Milestone 1 foundation for MedVision AI. It includes a small FastAPI health service, a React/Vite landing page, local environment configuration, and the requirements and architecture report. It is not a complete diagnostic application: patient management, image inference endpoints, report generation, and clinical workflows belong to later tasks.
 
