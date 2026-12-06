@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Local settings, data, and model artifacts
+.env
+*.db
+.cache/
+backend/.cache/
+
+# Frontend
+node_modules/
+frontend/.pnpm-store/
+frontend/dist/
+frontend/.vite/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

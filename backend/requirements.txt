@@ -1,0 +1,12 @@
+# Python 3.11 or 3.12 recommended for broad PyTorch wheel compatibility.
+# setup.ps1 installs CPU-only torch and torchvision from the official PyTorch index.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.34,<1
+pydantic>=2.10,<3
+sqlalchemy>=2.0,<3
+python-multipart>=0.0.20,<1
+python-dotenv>=1,<2
+numpy>=1.26,<3
+Pillow>=10,<13
+torchxrayvision>=1.2,<2
+google-genai>=1,<2
