@@ -1,65 +1,36 @@
-import { Activity, ArrowUpRight, HeartPulse, ShieldCheck } from "lucide-react";
+import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import LoginPage from "./pages/LoginPage";
+import PatientDetailsPage from "./pages/PatientDetailsPage";
+import PatientsPage from "./pages/PatientsPage";
+import RegisterPage from "./pages/RegisterPage";
 
-const checks = [
-  "Patient-centred records and imaging workflows",
-  "DenseNet-121 chest X-ray analysis foundation",
-  "Clinician review before reports are signed off",
-];
+function ProtectedLayout() {
+  const { user, isLoading, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  if (isLoading) return <main className="auth-wrap"><p className="muted">Checking your session…</p></main>;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  return <div className="app-shell">
+    <header className="app-header">
+      <Link className="brand" to="/patients"><span className="brand-icon">M</span><span>MedVision <b>AI</b></span></Link>
+      <nav><Link to="/patients">Patients</Link></nav>
+      <div className="user-actions"><span className="user-label">{user.full_name}<small>{user.role_display_name}</small></span><button className="button secondary small" onClick={async () => { await logout(); navigate("/login", { replace: true }); }}>Sign out</button></div>
+    </header>
+    <Outlet />
+    <footer className="app-footer">MEDVISION AI <span>Patient management · Local development</span></footer>
+  </div>;
+}
 
 export default function App() {
-  return (
-    <main className="page-shell">
-      <header className="topbar">
-        <a className="brand" href="#home" aria-label="MedVision AI home">
-          <span className="brand-mark"><HeartPulse size={19} strokeWidth={2.2} /></span>
-          <span>MedVision <b>AI</b></span>
-        </a>
-        <span className="environment"><span /> Local development
-        </span>
-      </header>
-
-      <section className="hero" id="home">
-        <div className="hero-copy">
-          <p className="eyebrow">Radiology intelligence workspace</p>
-          <h1>Clearer workflows<br /><em>for chest imaging.</em></h1>
-          <p className="intro">
-            A development foundation for bringing X-ray analysis, clinical context,
-            and review together in one clinician-led workspace.
-          </p>
-          <a className="primary-link" href="#foundation">Explore the foundation <ArrowUpRight size={17} /></a>
-        </div>
-        <div className="visual-card" aria-label="AI analysis status illustration">
-          <div className="scan-frame">
-            <div className="scan-glow" />
-            <div className="scan-lung left-lung" />
-            <div className="scan-lung right-lung" />
-            <div className="scan-spine" />
-            <div className="scan-rib rib-one" /><div className="scan-rib rib-two" /><div className="scan-rib rib-three" />
-            <span className="scan-tag">CHEST PA</span>
-            <span className="scan-point point-one" /><span className="scan-point point-two" />
-          </div>
-          <div className="analysis-chip"><span className="chip-icon"><Activity size={16} /></span><span><b>Analysis ready</b><small>Clinician review required</small></span><span className="chip-dot" /></div>
-          <div className="visual-label">DECISION SUPPORT <span>01 / 03</span></div>
-        </div>
-      </section>
-
-      <section className="foundation" id="foundation">
-        <div className="section-heading">
-          <p className="eyebrow">Built for a considered workflow</p>
-          <h2>A foundation for better review.</h2>
-        </div>
-        <div className="feature-grid">
-          {checks.map((item, index) => (
-            <article className="feature-card" key={item}>
-              <span className="feature-icon">{index === 2 ? <ShieldCheck size={18} /> : <Activity size={18} />}</span>
-              <span className="feature-number">0{index + 1}</span>
-              <h3>{item}</h3>
-            </article>
-          ))}
-        </div>
-        <p className="clinical-note">AI outputs are preliminary decision-support information and must be reviewed by a qualified healthcare professional.</p>
-      </section>
-      <footer><span>MEDVISION AI</span><span>Milestone 1 · Environment and architecture foundation</span></footer>
-    </main>
-  );
+  return <BrowserRouter><AuthProvider><Routes>
+    <Route path="/login" element={<LoginPage />} />
+    <Route path="/register" element={<RegisterPage />} />
+    <Route element={<ProtectedLayout />}>
+      <Route path="/patients" element={<PatientsPage />} />
+      <Route path="/patients/:id" element={<PatientDetailsPage />} />
+    </Route>
+    <Route path="/" element={<Navigate to="/patients" replace />} />
+    <Route path="*" element={<Navigate to="/patients" replace />} />
+  </Routes></AuthProvider></BrowserRouter>;
 }

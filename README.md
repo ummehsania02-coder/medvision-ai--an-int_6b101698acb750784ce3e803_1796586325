@@ -4,7 +4,7 @@ MedVision AI is an AI-powered radiology intelligence platform designed to assist
 
 ## Development setup
 
-This repository is the Milestone 1 foundation for MedVision AI. It includes a small FastAPI health service, a React/Vite landing page, local environment configuration, and the requirements and architecture report. It is not a complete diagnostic application: patient management, image inference endpoints, report generation, and clinical workflows belong to later tasks.
+This repository includes the Milestone 1 development foundation and Task 2.1 patient management. The patient registry supports authenticated create, read, update, search, filter, and administrator-only delete operations. Imaging inference, report generation, and triage routes remain later tasks.
 
 ## Requirements
 
@@ -27,7 +27,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 To fetch and cache the DenseNet-121 weights during setup, run `.\setup.ps1 -DownloadModelWeights` instead. TorchXRayVision stores the model cache under `.cache/torchxrayvision` by default; set `MEDVISION_MODEL_CACHE` in `.env` to choose another local directory.
 
-Copy `.env.example` to `.env` before adding local settings. Leave `GOOGLE_API_KEY` empty unless you have a key for a later Gemini integration. Do not commit `.env`, patient information, images, databases, or model cache files.
+Copy `.env.example` to `.env` before adding local settings. Registration creates a healthcare-professional account. To enable administrator-only patient deletion, set both `MEDVISION_BOOTSTRAP_ADMIN_EMAIL` and `MEDVISION_BOOTSTRAP_ADMIN_PASSWORD` in `.env` before the first API start; the password must be at least 8 characters. Set a long random `JWT_SECRET_KEY` in `.env` if you want login sessions to survive API restarts. Leave the Google API key blank unless you have a key for a later Gemini integration. Do not commit `.env`, patient information, images, databases, or model cache files.
 
 ## Run locally
 
@@ -38,8 +38,18 @@ Copy `.env.example` to `.env` before adding local settings. Leave `GOOGLE_API_KE
 - Frontend: <http://127.0.0.1:5173>
 - API health: <http://127.0.0.1:8000/health>
 - API documentation: <http://127.0.0.1:8000/docs>
+- Patient registry: <http://127.0.0.1:5173/patients>
 
-For separate terminals, start the backend from `backend` with `..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000`, and start the frontend from `frontend` with `npm run dev`.
+For separate terminals, start the backend from `backend` with `.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000`, and start the frontend from `frontend` with `npm run dev` or `pnpm run dev`.
+
+### Task 2.1 API
+
+- `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, and `PUT /api/auth/profile` manage local clinician sessions.
+- `GET /api/patients` supports `search`, `gender`, `blood_group`, `skip`, and `limit`; `POST /api/patients` creates a record.
+- `GET` and `PUT /api/patients/{id}` retrieve and update a record. `DELETE /api/patients/{id}` is restricted to the admin role.
+- The frontend proxies `/api` to FastAPI and sends the bearer token from its local session context.
+
+This is a local development implementation. Use synthetic data; it is not validated or configured for production clinical use.
 
 ## Architecture summary
 
